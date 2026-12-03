@@ -54,7 +54,7 @@ you will need to disable quarantine for it to run. Please see
 
 * [Python](https://www.python.org/) >= 3.8
 * [Qt](https://www.qt.io/developers/) >= 6.3
-* [SIP](https://www.riverbankcomputing.co.uk/software/sip/) >= 6.5
+* [SIP](https://www.riverbankcomputing.co.uk/software/sip/) >= 6.8 and < 7
 * [PyQt](https://www.riverbankcomputing.co.uk/software/pyqt/) >= 6.3
 * [numpy](https://numpy.org/) >= 1.10
 
@@ -81,7 +81,7 @@ An example use of a virtual environment to build veusz would be
 
     $ python3 -m venv /path/to/virtual/environment      [setup environment]
     $ source /path/to/virtual/environment/bin/activate  [activate it]
-    $ pip3 install numpy PyQt6 sip astropy h5py tomli   [install necessary requirements]
+    $ pip3 install numpy PyQt6 "sip>=6.8,<7" astropy h5py tomli   [install necessary requirements]
     $ pip3 install h5py astropy iminuit                 [install optional requirements]
     $ pip3 install https://github.com/jeremysanders/pyemf3.git [optional, for EMF output]
     $ tar xf veusz-4.1.tar.gz                           [unpack veusz source]
