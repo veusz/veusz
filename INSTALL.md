@@ -54,7 +54,7 @@ you will need to disable quarantine for it to run. Please see
 
 * [Python](https://www.python.org/) >= 3.8
 * [Qt](https://www.qt.io/developers/) >= 6.3
-* [SIP](https://www.riverbankcomputing.co.uk/software/sip/) >= 6.5
+* [SIP](https://www.riverbankcomputing.co.uk/software/sip/) >= 6.8 and < 7
 * [PyQt](https://www.riverbankcomputing.co.uk/software/pyqt/) >= 6.3
 * [numpy](https://numpy.org/) >= 1.10
 
@@ -70,10 +70,16 @@ you will need to disable quarantine for it to run. Please see
 
 ### Installation with setuptools
 
-Veusz provides a standard setuptools `setup.py` file. If installing
-this locally, it may be better to create a Python virtual environment
-so that it is self contained and does not interfere with existing
-Python dependencies and packages.
+Veusz uses the setuptools build backend, configured in `pyproject.toml`.
+A minimal `setup.py` compatibility entry point is retained for packagers.
+For direct `setup.py` builds or builds without isolation, install the
+`[build-system].requires` dependencies from `pyproject.toml` first.
+In particular, setuptools 74.1.0 or later is required for the extension
+module declarations. An isolated pip build installs these dependencies
+automatically, independent of the system setuptools version.
+If installing this locally, it may be better to create a Python virtual
+environment so that it is self contained and does not interfere with
+existing Python dependencies and packages.
 
 ### Building and running inside a virtual environment
 
@@ -81,7 +87,7 @@ An example use of a virtual environment to build veusz would be
 
     $ python3 -m venv /path/to/virtual/environment      [setup environment]
     $ source /path/to/virtual/environment/bin/activate  [activate it]
-    $ pip3 install numpy PyQt6 sip astropy h5py tomli   [install necessary requirements]
+    $ pip3 install numpy PyQt6 "sip>=6.8,<7" astropy h5py tomli   [install necessary requirements]
     $ pip3 install h5py astropy iminuit                 [install optional requirements]
     $ pip3 install https://github.com/jeremysanders/pyemf3.git [optional, for EMF output]
     $ tar xf veusz-4.1.tar.gz                           [unpack veusz source]
@@ -216,3 +222,4 @@ location.
   confirmation) to the developers giving version information and
   counts of feature use. This can be disabled by patching
   `veusz/utils/feedback.py` to set `disableFeedback=True`.
+
