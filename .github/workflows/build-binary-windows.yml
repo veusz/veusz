@@ -17,6 +17,7 @@ jobs:
       with:
         python-version: '3.13'
         cache: 'pip'
+        cache-dependency-path: pyproject.toml
     - name: Make TMPDIR
       run: mkdir C:\vtmp
     - name: Modify TMPDIR in environment
@@ -53,7 +54,7 @@ jobs:
         python3 -m pip -v install numpy
     - name: Install other modules
       run: |
-        python3 -m pip install -r requirements.txt
+        python support/install_ci_build_deps.py
         python3 -m pip install iminuit
         python3 -m pip install https://github.com/jeremysanders/pyemf3/archive/master.zip
     - name: Build Veusz extensions

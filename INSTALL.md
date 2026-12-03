@@ -72,6 +72,11 @@ you will need to disable quarantine for it to run. Please see
 
 Veusz uses the setuptools build backend, configured in `pyproject.toml`.
 A minimal `setup.py` compatibility entry point is retained for packagers.
+For direct `setup.py` builds or builds without isolation, install the
+`[build-system].requires` dependencies from `pyproject.toml` first.
+In particular, setuptools 74.1.0 or later is required for the extension
+module declarations. An isolated pip build installs these dependencies
+automatically, independent of the system setuptools version.
 If installing this locally, it may be better to create a Python virtual
 environment so that it is self contained and does not interfere with
 existing Python dependencies and packages.

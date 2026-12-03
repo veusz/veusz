@@ -1,6 +1,6 @@
 [build-system]
 requires = [
-    "setuptools>=61",
+    "setuptools>=74.1.0",
     "wheel",
     "numpy>=1.20",
     "sip>=6.8,<7",
@@ -56,7 +56,7 @@ News = "https://veusz.github.io/news/"
 hdf5 = ["h5py>=2.6"]
 fits = [
     "astropy>=2",
-    "pyvo>=1.9",
+    "pyvo>=1.9; python_version >= '3.10'",
 ]
 emf = ["pyemf3>=3.3"]
 fitting = ["iminuit>=2"]
