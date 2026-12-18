@@ -33,7 +33,7 @@ jobs:
     - name: Install Python dependencies
       run: |
         pip install PyQt6
-        pip install -r requirements.txt
+        python support/install_ci_build_deps.py
     - name: Build
       run: |
         python setup.py build_ext --inplace
