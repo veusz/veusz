@@ -640,10 +640,15 @@ class DatasetsNavigatorTree(qt.QTreeView):
                 document.OperationMultiple(
                     [document.OperationDatasetDeleteByFile(f) for f in filenames],
                     descr=_('delete by file')))
+        def _find_file():
+            """Find file in file explorer."""
+            for fn in filenames:
+                utils.findFileBrowser(fn)
 
         menu.addAction(_("Reload"), _reload)
         menu.addAction(_("Unlink all"), _unlink_all)
         menu.addAction(_("Delete all"), _delete_all)
+        menu.addAction(_("Find file"), _find_file)
 
     def getMenuUseAs(self, menu, dataset):
         """Build up menu of widget settings to use dataset in."""

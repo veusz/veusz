@@ -30,6 +30,7 @@ import os
 import os.path
 import re
 import string
+import subprocess
 import sys
 import threading
 import time
@@ -802,3 +803,29 @@ def getPalette(name):
         pal.setColor(pal.ColorGroup.Active, role, qt.QColor(active))
         pal.setColor(pal.ColorGroup.Inactive, role, qt.QColor(inactive))
     return pal
+
+def findFileBrowser(fn):
+    """Select file in file browser."""
+
+    path = os.path.abspath(fn)
+    if not os.path.isfile(path):
+        # silently ignore missing files
+        return
+
+    if sys.platform == 'win32':
+        # Windows explorer: select the file
+        subprocess.Popen([
+            'explorer.exe',
+            '/select,',
+            os.path.normpath(path)
+        ])
+
+    elif sys.platform == 'darwin':
+        # macOS finder: reveal the file
+        subprocess.Popen(['open', '-R', path])
+
+    else:
+        # just open directory for linux and others, as we can't select
+        # file reliably
+        dirname = os.path.dirname(path)
+        qt.QDesktopServices.openUrl(qt.QUrl.fromLocalFile(dirname))
