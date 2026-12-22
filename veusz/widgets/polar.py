@@ -397,10 +397,9 @@ class Polar(NonOrthGraph):
                 if f.numerator == 0:
                     txt = '0'
                 else:
-                    txt = '%iπ/%i' % (f.numerator, f.denominator)
-                    # remove superfluous 1* or /1
-                    if txt[-2:] == '/1': txt = txt[:-2]
-                    txt = txt.lstrip('1')
+                    numerator = '' if f.numerator==1 else str(f.numerator)
+                    denominator = '' if f.denominator==1 else '/'+str(f.denominator)
+                    txt = numerator + 'π' + denominator
                 labels.append(txt)
         elif s.units == 'fractions':
             labels = []
