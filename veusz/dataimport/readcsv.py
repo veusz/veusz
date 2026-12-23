@@ -144,6 +144,7 @@ class ReadCSV:
     def _getNameAndColType(self, colnum, colval):
         """Get column name and type."""
 
+        self.headerfound = True
         name = colval.strip()
 
         if name in ('+', '-', '+-'):
@@ -228,6 +229,7 @@ class ReadCSV:
             dtype = self._guessType(col)
             self._setNameAndType(
                 colnum, self._generateName(colnum), dtype)
+            self._addLeadingBlanks(colnum, dtype)
         else:
             # see whether it looks like data, not a header
             dtype = self._guessType(col)
@@ -240,6 +242,16 @@ class ReadCSV:
                 # use guessed data type and generated name
                 self._setNameAndType(
                     colnum, self._generateName(colnum), dtype)
+                self._addLeadingBlanks(colnum, dtype)
+
+    def _addLeadingBlanks(self, colnum, dtype):
+        """Add blanks for the rows above the first value of a column.
+
+        This keeps columns aligned if data are missing at their top.
+        """
+        if self.params.blanksaredata:
+            blank = '' if dtype == 'string' else N.nan
+            self.data[self.colnames[colnum]] += [blank]*self.numdatarows
 
     def _newUnknownDataValue(self, colnum, col):
         """Process data value if data type is unknown.
@@ -361,6 +373,8 @@ class ReadCSV:
         # keep track of how many blank values before 1st data for auto
         # type detection
         self.colblanks = {}
+        # number of rows of data since the start or the last header
+        self.numdatarows = 0
 
         # iterate over each line (or column)
         while True:
@@ -370,11 +384,17 @@ class ReadCSV:
                 break
 
             # iterate over items on line
+            self.headerfound = False
             for colnum, col in enumerate(line):
                 try:
                     self._handleVal(colnum, col)
                 except _NextValue:
                     pass
+
+            if self.headerfound:
+                self.numdatarows = 0
+            elif self.colnames:
+                self.numdatarows += 1
 
     def setData(self, outmap, linkedfile=None):
         """Set the read-in datasets in the dict outmap."""
