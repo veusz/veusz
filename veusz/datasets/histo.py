@@ -126,7 +126,10 @@ class DatasetHistoGenerator:
 
         # calculate scaling values for error bars
         if self.method == 'density':
-            ratio = 1. / (hist.size*(edges[1:]-edges[:-1]))
+            # same normalisation as N.histogram uses for the density: number
+            # of values in the bins (undefined if there are none) and width
+            numvals = hist.sum() or N.nan
+            ratio = 1. / (numvals*(edges[1:]-edges[:-1]))
         elif self.method == 'fractions':
             ratio = 1. / data.size
         else:
