@@ -354,6 +354,21 @@ class Axis3D(widget.Widget):
         from . import graph3d
         return (graph3d.Graph3D,)
 
+    def getSaveText(self, saveall=False):
+        """Return text to restore object."""
+
+        text = widget.Widget.getSaveText(self, saveall)
+
+        # an axis called y or z is given that direction when it is
+        # created (see __init__), so direction x needs saving for these
+        # even though x is the default and is not saved above
+        direction = self.settings.get('direction')
+        if ( not saveall and self.name in ('y', 'z') and
+             direction.val == 'x' and direction.isDefault() ):
+            text = "Set('direction', 'x')\n" + text
+
+        return text
+
     @property
     def userdescription(self):
         """User friendly description."""
