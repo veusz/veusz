@@ -58,8 +58,9 @@ class VeuszDialog(qt.QDialog):
 
         qt.loadUi(os.path.join(utils.resourceDirectory, 'ui', uifile), self)
 
-        closeshortcut = qt.QShortcut(qt.QKeySequence.StandardKey.Close, self)
-        closeshortcut.activated.connect(self.close)
+        shortcut = qt.QShortcut(qt.QKeySequence.StandardKey.Close, self)
+        shortcut.setContext(qt.Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        shortcut.activated.connect(self.close)
 
         self.mainwindow = mainwindow
 
