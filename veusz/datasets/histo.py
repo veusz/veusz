@@ -85,17 +85,19 @@ class DatasetHistoGenerator:
                 if maxval == 'Auto':
                     maxval = N.max(data)
 
+            # The first and last edges have to be exactly minval and maxval,
+            # as rounding can otherwise put the smallest or largest value
+            # outside the bins
             if not islog:
-                delta = (maxval - minval) / numbins
-                return N.arange(numbins+1)*delta + minval
+                return N.linspace(minval, maxval, numbins+1)
             else:
                 if minval <= 0:
                     minval = 1e-99
                 if maxval <= 0:
                     maxval = 1e99
-                lmin, lmax = N.log(minval), N.log(maxval)
-                delta = (lmax - lmin) / numbins
-                return N.exp( N.arange(numbins+1)*delta + lmin )
+                edges = N.geomspace(minval, maxval, numbins+1)
+                edges[1:-1] = N.clip(edges[1:-1], minval, maxval)
+                return edges
 
     def getBinLocations(self):
         """Return bin centre, -ve bin width, +ve bin width."""
