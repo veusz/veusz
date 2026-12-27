@@ -483,6 +483,21 @@ class Axis(widget.Widget):
         from . import graph, grid
         return (graph.Graph, grid.Grid)
 
+    def getSaveText(self, saveall=False):
+        """Return text to restore object."""
+
+        text = widget.Widget.getSaveText(self, saveall)
+
+        # an axis called y is made vertical when it is created (see
+        # __init__), so a horizontal y axis needs its direction saving
+        # even though horizontal is the default and is not saved above
+        direction = self.settings.get('direction')
+        if ( not saveall and self.name == 'y' and
+             direction.val == 'horizontal' and direction.isDefault() ):
+            text = "Set('direction', 'horizontal')\n" + text
+
+        return text
+
     @property
     def userdescription(self):
         """User friendly description."""
