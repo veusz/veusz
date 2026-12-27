@@ -58,10 +58,6 @@ class VeuszDialog(qt.QDialog):
 
         qt.loadUi(os.path.join(utils.resourceDirectory, 'ui', uifile), self)
 
-        shortcut = qt.QShortcut(qt.QKeySequence.StandardKey.Close, self)
-        shortcut.setContext(qt.Qt.ShortcutContext.WidgetWithChildrenShortcut)
-        shortcut.activated.connect(self.close)
-
         self.mainwindow = mainwindow
 
     def hideEvent(self, event):

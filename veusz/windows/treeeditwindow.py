@@ -1016,11 +1016,13 @@ class TreeEditDock(qt.QDockWidget):
             'edit.cut': a(
                 self, _('Cut the selected widget'), _('Cu&t'),
                 self.slotWidgetCut,
-                icon='veusz-edit-cut', key='Ctrl+X'),
+                icon='veusz-edit-cut',
+                key=qt.QKeySequence.StandardKey.Cut),
             'edit.copy': a(
                 self, _('Copy the selected widget'), _('&Copy'),
                 self.slotWidgetCopy,
-                icon='kde-edit-copy', key='Ctrl+C'),
+                icon='kde-edit-copy',
+                key=qt.QKeySequence.StandardKey.Copy),
             'edit.copy_as_image': a(
                 self, _('Copy the current page as svg image'), _('&Copy as Image'),
                 self.slotWidgetCopyAsImage,
@@ -1028,7 +1030,8 @@ class TreeEditDock(qt.QDockWidget):
             'edit.paste': a(
                 self, _('Paste widget from the clipboard'), _('&Paste'),
                 self.slotWidgetPaste,
-                icon='kde-edit-paste', key='Ctrl+V'),
+                icon='kde-edit-paste',
+                key=qt.QKeySequence.StandardKey.Paste),
             'edit.moveup': a(
                 self, _('Move the selected widget up'), _('Move &up'),
                 lambda: self.slotWidgetMove(-1),

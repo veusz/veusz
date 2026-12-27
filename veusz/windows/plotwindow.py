@@ -381,11 +381,13 @@ class PlotWindow( qt.QGraphicsView ):
             'view.zoomin': a(
                 self, _('Zoom into the plot'), _('Zoom &In'),
                 self.slotViewZoomIn,
-                icon='kde-zoom-in', key='Ctrl++'),
+                icon='kde-zoom-in',
+                key=qt.QKeySequence.StandardKey.ZoomIn),
             'view.zoomout': a(
                 self, _('Zoom out of the plot'), _('Zoom &Out'),
                 self.slotViewZoomOut,
-                icon='kde-zoom-out', key='Ctrl+-'),
+                icon='kde-zoom-out',
+                key=qt.QKeySequence.StandardKey.ZoomOut),
             'view.zoom11': a(
                 self, _('Restore plot to natural size'), _('Zoom 1:1'),
                 self.slotViewZoom11,
@@ -451,7 +453,8 @@ class PlotWindow( qt.QGraphicsView ):
             'view.fullscreen': a(
                 self, _('View plot full screen'), _('Full screen'),
                 self.slotFullScreen,
-                icon='veusz-view-fullscreen', key='Ctrl+F11'),
+                icon='veusz-view-fullscreen',
+                key=qt.QKeySequence.StandardKey.FullScreen),
         })
 
         if menu:

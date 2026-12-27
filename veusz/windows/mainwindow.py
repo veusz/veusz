@@ -335,6 +335,19 @@ class MainWindow(qt.QMainWindow):
                 self.document.setModified(False)
                 self.document.changeset = 0
 
+    def slotCloseActiveWindow(self):
+        """Close the current active window (i.e. dialog if in front)."""
+        for widget in qt.QApplication.topLevelWidgets():
+            if (
+                    isinstance(widget, qt.QDialog) and
+                    widget.isVisible() and
+                    widget.isActiveWindow()
+            ):
+                widget.close()
+                return
+
+        self.close()
+
     def slotAboutToShowEdit(self):
         """Enable/disable undo/redo menu items."""
 
@@ -465,14 +478,16 @@ class MainWindow(qt.QMainWindow):
             'file.open':
                 a(self, _('Open a document'), _('&Open…'),
                   self.slotFileOpen,
-                  icon='kde-document-open', key='Ctrl+O'),
+                  icon='kde-document-open',
+                  key=qt.QKeySequence.StandardKey.Open),
             'file.reload':
                 a(self, _('Reload document from saved version'),
                   _('Reload…'), self.slotFileReload),
             'file.save':
                 a(self, _('Save the document'), _('&Save'),
                   self.slotFileSave,
-                  icon='kde-document-save', key='Ctrl+S'),
+                  icon='kde-document-save',
+                  key=qt.QKeySequence.StandardKey.Save),
             'file.saveas':
                 a(self, _('Save the current document under a new name'),
                   _('Save &As…'), self.slotFileSaveAs,
@@ -483,32 +498,39 @@ class MainWindow(qt.QMainWindow):
             'file.print':
                 a(self, _('Print the document'), _('&Print…'),
                   self.slotFilePrint,
-                  icon='kde-document-print', key='Ctrl+P'),
+                  icon='kde-document-print',
+                  key=qt.QKeySequence.StandardKey.Print),
             'file.export':
                 a(self, _('Export to graphics formats'), _('&Export…'),
                   self.slotFileExport,
                   icon='kde-document-export'),
             'file.close':
                 a(self, _('Close current window'), _('Close Window'),
-                  self.slotFileClose,
-                  icon='kde-window-close', key='Ctrl+W'),
+                  self.slotCloseActiveWindow,
+                  icon='kde-window-close',
+                  key=qt.QKeySequence.StandardKey.Close),
             'file.quit':
                 a(self, _('Exit the program'), _('&Quit'),
                   self.slotFileQuit,
-                  icon='kde-application-exit', key='Ctrl+Q'),
+                  icon='kde-application-exit',
+                  key=qt.QKeySequence.StandardKey.Quit),
 
             'edit.undo':
                 a(self, _('Undo the previous operation'), _('Undo'),
                   self.slotEditUndo,
-                  icon='kde-edit-undo',  key='Ctrl+Z'),
+                  icon='kde-edit-undo',
+                  key=qt.QKeySequence.StandardKey.Undo),
             'edit.redo':
                 a(self, _('Redo the previous operation'), _('Redo'),
                   self.slotEditRedo,
-                  icon='kde-edit-redo', key='Ctrl+Shift+Z'),
+                  icon='kde-edit-redo',
+                  key=qt.QKeySequence.StandardKey.Redo),
+
             'edit.prefs':
                 a(self, _('Edit preferences'), _('Preferences…'),
                   self.slotEditPreferences,
-                  icon='veusz-edit-prefs'),
+                  icon='veusz-edit-prefs',
+                  key=qt.QKeySequence.StandardKey.Preferences),
             'edit.custom':
                 a(self,
                   _('Edit custom functions, constants, colors and colormaps'),
@@ -596,6 +618,10 @@ class MainWindow(qt.QMainWindow):
                 a(self, _('Displays information about the program'), _('About…'),
                   self.slotHelpAbout, icon='veusz')
         }
+
+        # make the close work for the whole application
+        self.vzactions['file.close'].setShortcutContext(
+            qt.Qt.ShortcutContext.ApplicationShortcut)
 
         # create main toolbar
         tb = self.maintoolbar = qt.QToolBar(_("Main toolbar - Veusz"), self)
@@ -1395,10 +1421,6 @@ class MainWindow(qt.QMainWindow):
         # enable/disable reloading from saved document
         self.vzactions['file.reload'].setEnabled(
             bool(self.filename) and ismodified)
-
-    def slotFileClose(self):
-        """File close window chosen."""
-        self.close()
 
     def slotFileQuit(self):
         """File quit chosen."""
