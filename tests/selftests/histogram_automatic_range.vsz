@@ -1,0 +1,79 @@
+# Veusz saved document (version 4.2.1)
+
+# histograms with an automatic range have to include the smallest and largest
+# values (1.0 in a, 3 and 20 in b)
+ImportString(u'a(numeric)','''
+0.1
+0.1
+0.2
+0.4
+0.5
+0.5
+0.8
+1.0
+1.0
+1.0
+''')
+ImportString(u'b(numeric)','''
+3
+3
+4
+6
+7
+10
+15
+20
+20
+20
+''')
+CreateHistogram('a', 'a_bins', 'a_counts', binparams=(10, 'Auto', 'Auto', False), binmanual=None, method='counts', cumulative='none', errors=False)
+CreateHistogram('b', 'b_bins', 'b_counts', binparams=(4, 'Auto', 'Auto', True), binmanual=None, method='counts', cumulative='none', errors=False)
+Add('page', name='page1', autoadd=False)
+To('page1')
+Add('grid', name='grid1', autoadd=False)
+To('grid1')
+Set('rows', 2)
+Set('columns', 1)
+Add('graph', name='graph1', autoadd=False)
+To('graph1')
+Add('axis', name='x', autoadd=False)
+To('x')
+Set('min', 0.0)
+Set('max', 1.1)
+To('..')
+Add('axis', name='y', autoadd=False)
+To('y')
+Set('direction', 'vertical')
+Set('min', 0.0)
+Set('max', 6.0)
+To('..')
+Add('xy', name='xy1', autoadd=False)
+To('xy1')
+Set('xData', 'a_bins')
+Set('yData', 'a_counts')
+Set('PlotLine/hide', True)
+To('..')
+To('..')
+Add('graph', name='graph2', autoadd=False)
+To('graph2')
+Add('axis', name='x', autoadd=False)
+To('x')
+Set('min', 1.0)
+Set('max', 100.0)
+Set('log', True)
+To('..')
+Add('axis', name='y', autoadd=False)
+To('y')
+Set('direction', 'vertical')
+Set('min', 0.0)
+Set('max', 6.0)
+To('..')
+Add('xy', name='xy1', autoadd=False)
+To('xy1')
+Set('xData', 'b_bins')
+Set('yData', 'b_counts')
+Set('PlotLine/hide', True)
+To('..')
+To('..')
+To('..')
+To('..')
