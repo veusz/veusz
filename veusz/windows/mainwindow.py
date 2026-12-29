@@ -1050,7 +1050,10 @@ class MainWindow(qt.QMainWindow):
                 event.ignore()
                 return
             elif v == qt.QMessageBox.StandardButton.Save:
-                self.slotFileSave()
+                if not self.slotFileSave():
+                    # save cancelled or unsuccessful
+                    event.ignore()
+                    return
 
         # store working directory
         setdb['dirname'] = self.dirname
@@ -1112,10 +1115,13 @@ class MainWindow(qt.QMainWindow):
         self.CreateWindow(mode='graph3d')
 
     def slotFileSave(self):
-        """Save file."""
+        """Save file.
+
+        Returns whether save was successful
+        """
 
         if self.filename == '':
-            self.slotFileSaveAs()
+            return self.slotFileSaveAs()
         else:
             try:
                 with utils.OverrideCursor():
@@ -1128,6 +1134,8 @@ class MainWindow(qt.QMainWindow):
                     self, _("Error - Veusz"),
                     _("Unable to save document as '%s'\n\n%s") %
                     (self.filename, e.strerror))
+                return False
+            return True
 
     def updateTitlebar(self):
         """Put the filename into the title bar."""
@@ -1208,7 +1216,10 @@ class MainWindow(qt.QMainWindow):
         return None
 
     def slotFileSaveAs(self):
-        """Save As file."""
+        """Save As file.
+
+        Returns whether save was successful
+        """
 
         filters = [_('Veusz document files (*.vsz)')]
         if h5py is not None:
@@ -1218,7 +1229,9 @@ class MainWindow(qt.QMainWindow):
             self.filename = filename
             self.updateTitlebar()
 
-            self.slotFileSave()
+            return self.slotFileSave()
+        else:
+            return False
 
     def openFile(self, filename):
         """Select whether to load the file in the
