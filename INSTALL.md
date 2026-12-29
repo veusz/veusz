@@ -56,7 +56,7 @@ you will need to disable quarantine for it to run. Please see
 * [Qt](https://www.qt.io/developers/) >= 6.3
 * [SIP](https://www.riverbankcomputing.co.uk/software/sip/) >= 6.8 and < 7
 * [PyQt](https://www.riverbankcomputing.co.uk/software/pyqt/) >= 6.3
-* [numpy](https://numpy.org/) >= 1.10
+* [numpy](https://numpy.org/) >= 1.20
 
 ### Optional requirements
 
