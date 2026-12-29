@@ -1123,10 +1123,17 @@ class MainWindow(qt.QMainWindow):
         if self.filename == '':
             return self.slotFileSaveAs()
         else:
+            # get saving mode
+            mode = utils.getDocumentFileMode(self.filename)
+            if not mode:
+                qt.QMessageBox.critical(
+                    self, _("Error saving - Veusz"),
+                    _("Cannot save file. Unknown file type '%s'.") %
+                    os.path.splitext(self.filename)[1])
+                return False
+
             try:
                 with utils.OverrideCursor():
-                    ext = os.path.splitext(self.filename)[1]
-                    mode = 'hdf5' if ext == '.vszh5' else 'vsz'
                     self.document.save(self.filename, mode)
                     self.updateStatusbar(_("Saved to %s") % self.filename)
             except EnvironmentError as e:
@@ -1282,14 +1289,11 @@ class MainWindow(qt.QMainWindow):
 
         try:
             # get loading mode
-            ext = os.path.splitext(filename)[1].lower()
-            if ext in ('.vsz', '.py'):
-                mode = 'vsz'
-            elif ext in ('.h5', '.hdf5', '.he5', '.vszh5'):
-                mode = 'hdf5'
-            else:
+            mode = utils.getDocumentFileMode(filename)
+            if not mode:
                 raise document.LoadError(
-                    _("Did not recognise file type '%s'") % ext)
+                    _("Did not recognise file type '%s'") %
+                    os.path.splitext(filename)[1])
 
             with utils.OverrideCursor():
                 # do the actual loading
@@ -1306,7 +1310,8 @@ class MainWindow(qt.QMainWindow):
                 d.exec()
             else:
                 qt.QMessageBox.critical(
-                    self, _("Error opening %s - Veusz") % filename,
+                    self,
+                    _("Error opening %s - Veusz") % os.path.basename(filename),
                     str(e))
             return False
 

@@ -27,7 +27,6 @@ import csv
 import io
 import math
 import os
-import os.path
 import re
 import string
 import subprocess
@@ -829,3 +828,16 @@ def findFileBrowser(fn):
         # file reliably
         dirname = os.path.dirname(path)
         qt.QDesktopServices.openUrl(qt.QUrl.fromLocalFile(dirname))
+
+def getDocumentFileMode(filename):
+    """Get save mode for document based on filename extension.
+
+    Returns 'vsz', 'hdf5' or None (invalid)
+    """
+    ext = os.path.splitext(filename)[1].lower()
+    if ext in {'.h5', '.hdf5', '.he5', '.vszh5'}:
+        return 'hdf5'
+    elif ext in {'.vsz'}:
+        return 'vsz'
+    else:
+        return None
