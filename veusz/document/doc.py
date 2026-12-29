@@ -24,9 +24,10 @@
 """A class to represent Veusz documents, with dataset classes."""
 
 import codecs
-import os.path
-import traceback
 import datetime
+import os
+import secrets
+import traceback
 from io import StringIO
 from collections import defaultdict
 
@@ -527,16 +528,32 @@ class Document(qt.QObject):
 
         mode is 'vsz' or 'hdf5'
         """
-        if mode == 'vsz':
-            with codecs.open(filename, 'w', 'utf-8') as f:
-                self.saveToFile(f)
-        elif mode == 'hdf5':
-            if h5py is None:
-                raise RuntimeError('Missing h5py module')
-            with h5py.File(filename, 'w') as f:
-                self.saveToHDF5File(f)
-        else:
-            raise RuntimeError('Invalid save mode')
+
+        # write to temporary file, then rename afterwards to ensure
+        # atomic writing
+        tempfname = filename + '.tmp.' + secrets.token_hex(16)
+
+        try:
+            if mode == 'vsz':
+                with codecs.open(tempfname, 'w', 'utf-8') as f:
+                    self.saveToFile(f)
+            elif mode == 'hdf5':
+                if h5py is None:
+                    raise RuntimeError('Missing h5py module')
+                with h5py.File(tempfname, 'w') as f:
+                    self.saveToHDF5File(f)
+            else:
+                raise RuntimeError('Invalid save mode')
+        except Exception:
+            # delete output file if exists
+            try:
+                os.remove(tempfname)
+            except OSError:
+                pass
+            raise
+
+        # write to correct name, overwriting if it already exists
+        os.replace(tempfname, filename)
 
         self.filename = filename
 
