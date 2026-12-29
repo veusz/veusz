@@ -19,6 +19,7 @@
 
 import atexit
 
+from .. import qtall as qt
 from ..windows.mainwindow import MainWindow
 from ..document.commandinterpreter import CommandInterpreter
 from ..utils import resourceDirectory
@@ -56,10 +57,8 @@ def _setup():
         sampcl.connect()
 
         atexit.register(close)
-        try:
-            sampcl.bindReceiveCall('table.load.votable', load_votable)
-        except AttributeError:
-            sampcl.bind_receive_call('table.load.votable', load_votable)
+        sampcl.bind_receive_call('table.load.votable', load_votable)
+        sampcl.bind_receive_notification('table.load.votable', load_votable)
 
     except samp.SAMPHubError:
         print('SAMP: could not connect to hub')
@@ -81,8 +80,8 @@ def load_votable(private_key, sender_id, msg_id, mtype, params, extra):
 
         # For now, load into the first window which is still open.
         ci = None
-        for window in MainWindow.windows:
-            if window.isVisible():
+        for window in qt.QApplication.topLevelWidgets():
+            if isinstance(window, MainWindow) and window.isVisible():
                 ci = CommandInterpreter(window.document).interface
                 break
 

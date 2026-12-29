@@ -82,7 +82,6 @@ class MainWindow(qt.QMainWindow):
     # emitted when a document is opened
     documentOpened = qt.pyqtSignal()
 
-    windows = []
     @classmethod
     def CreateWindow(cls, filename=None, mode='graph'):
         """Window factory function.
@@ -102,8 +101,6 @@ class MainWindow(qt.QMainWindow):
 
         # try to select first graph of first page
         win.treeedit.doInitialWidgetSelect()
-
-        cls.windows.append(win)
 
         # check if tutorial wanted (only for graph mode)
         if not setting.settingdb['ask_tutorial'] and mode=='graph':
