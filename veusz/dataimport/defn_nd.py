@@ -134,6 +134,8 @@ def ImportFileND(
         filename=realfilename,
         transpose=transpose,
         mode=mode,
+        encoding=encoding,
+        shape=shape,
         csvdelimiter=csvdelimiter,
         csvtextdelimiter=csvtextdelimiter,
         csvlocale=csvlocale,
