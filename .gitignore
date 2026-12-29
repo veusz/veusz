@@ -4,6 +4,7 @@
 build/
 veusz/helpers/*.pyd
 veusz/helpers/*.so
+veusz/translation/*.qm
 *~
 MANIFEST
 *.so

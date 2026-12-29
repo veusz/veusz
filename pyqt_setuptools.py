@@ -9,6 +9,7 @@ import os
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 try:
     import tomllib
@@ -17,6 +18,7 @@ except ImportError:
 
 from sysconfig import get_path
 from setuptools.command.build_ext import build_ext
+from setuptools.command.build_py import build_py
 from setuptools.command.install import install as orig_install
 
 # Setuptools loads this module directly while expanding pyproject.toml, which
@@ -67,7 +69,7 @@ class sip_build_ext(build_ext):
          'override Qt library directory'),
         ('qt-libinfix=', None,
          'override Qt infix setting'),
-        ]
+    ]
 
     def initialize_options(self):
         build_ext.initialize_options(self)
@@ -368,3 +370,82 @@ class smart_install_data(install_data):
 
         return install_data.run(self)
 
+
+class veusz_build_py(build_py):
+    """Supports compiling the translations."""
+
+    user_options = build_py.user_options + [
+        ('lrelease-exe=', None,
+         'override lrelease executable'),
+    ]
+
+    def initialize_options(self):
+        build_py.initialize_options(self)
+        self.lrelease_exe = None
+
+    def _translations(self):
+        return sorted(Path('translation').glob('*.ts'))
+
+    def _translation_dir(self):
+        if self.editable_mode:
+            return Path(self.get_package_dir('veusz')) / 'translation'
+        return Path(self.build_lib) / 'veusz' / 'translation'
+
+    def _get_lrelease(self, build_cmd):
+        """Get executable of lrelease."""
+        return (
+            build_cmd.lrelease_exe or
+            os.environ.get('LRELEASE_EXE') or
+            find_on_path(
+                (
+                    'lrelease-qt6', 'lrelease6', 'lrelease',
+                    'lrelease6.exe', 'lrelease.exe',
+                ),
+                'lrelease')
+        )
+
+    def run(self):
+        build_py.run(self)
+
+        # get name of qt executable for compiling .ts -> .qm
+        build_cmd = self.get_finalized_command('build_py')
+        lrelease = self._get_lrelease(build_cmd)
+
+        # make translation directory if needed
+        target = self._translation_dir()
+        target.mkdir(parents=True, exist_ok=True)
+
+        # compile each translation
+        for ts in self._translations():
+            qm = target / ts.with_suffix('.qm').name
+
+            self.announce(f'Compiling {ts} -> {qm}', level=2)
+
+            subprocess.run(
+                [lrelease, str(ts), '-qm', str(qm)],
+                check=True,
+            )
+
+    def get_outputs(self, include_bytecode=True):
+        outputs = build_py.get_outputs(self, include_bytecode)
+        target = Path(self.build_lib) / 'veusz' / 'translation'
+
+        outputs.extend(
+            str(target / ts.with_suffix('.qm').name)
+            for ts in self._translations()
+        )
+
+        return list(dict.fromkeys(outputs))
+
+    def get_output_mapping(self):
+        mapping = build_py.get_output_mapping(self)
+
+        if self.editable_mode:
+            target = Path(self.build_lib) / 'veusz' / 'translation'
+            source = self._translation_dir()
+
+            for ts in self._translations():
+                name = ts.with_suffix('.qm').name
+                mapping[str(target / name)] = str(source / name)
+
+        return mapping

@@ -137,9 +137,9 @@ output of example documents with the expected output. The return code
 of the `runselftest.py` script is the number of tests that have failed
 (0 for success).
 
-On Unix/Linux, Qt requires the `DISPLAY` environment to be set to an
-X11 server for the self test to run. Packagers can use Xvfb in a non
-graphical environment to create a hidden X11 server:
+On Unix/Linux under X11, Qt requires the `DISPLAY` environment to be
+set to an X11 server for the self test to run. Packagers can use Xvfb
+in a non graphical environment to create a hidden X11 server:
 
     $ xvfb-run -a --server-args "-screen 0 640x480x24" \
         python3 tests/runselftest.py
@@ -223,3 +223,10 @@ location.
   counts of feature use. This can be disabled by patching
   `veusz/utils/feedback.py` to set `disableFeedback=True`.
 
+- The locations of various things can be modified using the following
+  environment variables before running `setup.py` or `pip`:
+  * `QMAKE_EXE`: path of Qt's `qmake` (searches on path if not set)
+  * `QT_INCLUDE_DIR`: path to Qt include directory (taken from `qmake -query` output if not set)
+  * `QT_LIBRARY_DIR`: path to Qt library directory (taken from `qmake -query` output if not set)
+  * `QT_LIBINFIX`: Qt libinfix setting, which is appended to the names of the Qt libraries (taken from `qconfig.pri` if not set)
+  * `LRELEASE_EXE`: path of Qt's `lrelease` (searches on path if not set)

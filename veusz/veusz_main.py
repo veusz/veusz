@@ -20,10 +20,11 @@
 
 '''Main Veusz executable.'''
 
-import sys
-import signal
 import argparse
+import os
 import re
+import signal
+import sys
 
 import veusz
 from veusz import qtall as qt
@@ -293,6 +294,7 @@ class VeuszApp(qt.QApplication):
         from veusz.utils import vzdbus, vzsamp
         vzdbus.setup()
         vzsamp.setup()
+        #updateUILocale()
 
         # add text if we want to display an error after startup
         startuperrors = []
@@ -311,13 +313,33 @@ class VeuszApp(qt.QApplication):
 
         # optionally load a translation
         txfile = args.translation or setting.settingdb['translation_file']
+        self.trans = None
         if txfile:
-            self.trans = qt.QTranslator()
-            if self.trans.load(txfile):
+            if txfile.lower() != 'none':
+                self.trans = qt.QTranslator(self)
+                if self.trans.load(txfile):
+                    self.installTranslator(self.trans)
+                else:
+                    startuperrors.append(
+                        f'Error loading translation "{txfile}"')
+        else:
+            # load language automatically based on current language
+            # (note: this can be overridden in preferences)
+
+            # Assume compiled translations are stored in subdirectory
+            # of veusz module. Should this use the resource directory?
+            dirname = os.path.join(
+                os.path.dirname(os.path.abspath(__file__)),
+                'translation')
+            self.trans = qt.QTranslator(self)
+
+            if self.trans.load(
+                    setting.uilocale,
+                    "veusz-strings",
+                    "_",
+                    dirname
+            ):
                 self.installTranslator(self.trans)
-            else:
-                startuperrors.append(
-                    'Error loading translation "%s"' % txfile)
 
         # add directories to path
         if setting.settingdb['external_pythonpath']:

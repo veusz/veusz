@@ -85,6 +85,7 @@ examples = ["examples/*.vsz", "examples/*.py", "examples/*.csv", "examples/*.dat
 build_ext = "pyqt_setuptools.sip_build_ext"
 install_data = "pyqt_setuptools.smart_install_data"
 install = "pyqt_setuptools.veusz_install"
+build_py = "pyqt_setuptools.veusz_build_py"
 
 [[tool.setuptools.ext-modules]]
 name = "veusz.helpers.threed"

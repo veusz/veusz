@@ -250,6 +250,7 @@ transient_settings = {
     'unsafe_mode': False,
 }
 
+uilocale = None
 def updateUILocale():
     """Update locale to one given in preferences."""
     global uilocale
@@ -261,6 +262,9 @@ def updateUILocale():
     uilocale.setNumberOptions(qt.QLocale.NumberOption.OmitGroupSeparator)
 
     qt.QLocale.setDefault(uilocale)
+
+# set initial locale
+updateUILocale()
 
 def ui_floattostring(f, maxdp=14):
     """Convert float to string with more precision."""
@@ -291,5 +295,3 @@ def ui_stringtofloat(s):
     locale."""
     s = s.replace(uilocale.decimalPoint(), '.')
     return float(s)
-
-updateUILocale()
