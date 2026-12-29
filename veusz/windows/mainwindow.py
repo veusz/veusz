@@ -20,11 +20,11 @@
 
 """Implements the main window of the application."""
 
-import os
-import os.path
-import sys
-import re
+import contextlib
 import datetime
+import os
+import re
+import sys
 
 try:
     import h5py
@@ -1282,11 +1282,6 @@ class MainWindow(qt.QMainWindow):
                     filename = filename[0] if filename else None
             return filename
 
-        # save stdout and stderr, then redirect to console
-        stdout, stderr = sys.stdout, sys.stderr
-        sys.stdout = self.console.con_stdout
-        sys.stderr = self.console.con_stderr
-
         try:
             # get loading mode
             mode = utils.getDocumentFileMode(filename)
@@ -1295,7 +1290,12 @@ class MainWindow(qt.QMainWindow):
                     _("Did not recognise file type '%s'") %
                     os.path.splitext(filename)[1])
 
-            with utils.OverrideCursor():
+            with (
+                    utils.OverrideCursor(),
+                    contextlib.redirect_stdout(self.console.con_stdout),
+                    contextlib.redirect_stderr(self.console.con_stderr)
+            ):
+
                 # do the actual loading
                 self.document.load(
                     filename,
@@ -1314,9 +1314,6 @@ class MainWindow(qt.QMainWindow):
                     _("Error opening %s - Veusz") % os.path.basename(filename),
                     str(e))
             return False
-
-        # need to remember to restore stdout, stderr
-        sys.stdout, sys.stderr = stdout, stderr
 
         self.documentsetup = True
         return True

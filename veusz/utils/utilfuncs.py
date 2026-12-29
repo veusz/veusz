@@ -837,7 +837,7 @@ def getDocumentFileMode(filename):
     ext = os.path.splitext(filename)[1].lower()
     if ext in {'.h5', '.hdf5', '.he5', '.vszh5'}:
         return 'hdf5'
-    elif ext in {'.vsz'}:
+    elif ext in {'.vsz', '.py'}:
         return 'vsz'
     else:
         return None
