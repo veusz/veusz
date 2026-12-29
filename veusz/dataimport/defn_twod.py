@@ -162,6 +162,7 @@ def ImportFile2D(comm, filename, datasetnames, xrange=None, yrange=None,
         csvtextdelimiter=csvtextdelimiter,
         csvlocale=csvlocale,
         prefix=prefix, suffix=suffix,
+        encoding=encoding,
         renames=renames,
         linked=linked)
     op = OperationDataImport2D(params)
