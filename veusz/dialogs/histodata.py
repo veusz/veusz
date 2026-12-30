@@ -192,7 +192,8 @@ class HistoDataDialog(VeuszDialog):
         self.binmodel.endRemoveRows()
 
         if p.expr != '':
-            p.manualbins = []
+            # calculate bins from parameters, not from the existing list
+            p.manualbins = None
             gen = p.getGenerator(self.document)
             locs = list(gen.binLocations())
             self.binmodel.beginInsertRows(qt.QModelIndex(), 0, len(locs)-1)

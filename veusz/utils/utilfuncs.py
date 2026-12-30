@@ -558,7 +558,8 @@ def rrepr(val):
     """Reproducible repr.
 
     The idea is to make a repr which won't change. We sort dict and
-    set entries."""
+    set entries. numpy numbers are written as plain numbers, as the
+    names in their repr (numpy>=2) are not available in documents."""
 
     if isinstance(val, dict):
         l = [ "%s: %s" % (rrepr(k), rrepr(val[k]))
@@ -570,6 +571,11 @@ def rrepr(val):
     elif isinstance(val, list):
         l = [rrepr(v) for v in val]
         return "[%s]" % ", ".join(l)
+    elif isinstance(val, tuple):
+        l = [rrepr(v) for v in val]
+        return "(%s%s)" % (", ".join(l), "," if len(l) == 1 else "")
+    elif isinstance(val, N.generic):
+        return repr(val.item())
     else:
         return repr(val)
 
