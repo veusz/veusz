@@ -291,10 +291,8 @@ class VeuszApp(qt.QApplication):
 
         args = self.args
 
-        from veusz.utils import vzdbus, vzsamp
+        from veusz.utils import vzdbus
         vzdbus.setup()
-        vzsamp.setup()
-        #updateUILocale()
 
         # add text if we want to display an error after startup
         startuperrors = []

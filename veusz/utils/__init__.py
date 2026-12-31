@@ -34,6 +34,7 @@ from .formatting import *
 from .colormap import *
 from .extbrushfilling import *
 from .feedback import feedback, FeedbackCheckThread, disableFeedback
+from .vzsamp import SAMPClient
 
 from ..helpers.qtloops import addNumpyToPolygonF, plotPathsToPainter, \
     plotLinesToPainter, plotClippedPolyline, polygonClip, \

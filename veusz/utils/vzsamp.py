@@ -17,84 +17,89 @@
 #
 ##############################################################################
 
-import atexit
-
 from .. import qtall as qt
-from ..windows.mainwindow import MainWindow
-from ..document.commandinterpreter import CommandInterpreter
 from ..utils import resourceDirectory
-
-# samp client object
-sampcl = None
 
 try:
     try:
         from pyvo import samp
     except ImportError:
-        try:
-            # astropy 2.0+
-            from astropy import samp
-        except ImportError:
-            from astropy.io import samp
+        # Deprecated in astropy 8.0
+        from astropy import samp
 
 except ImportError:
-    def setup():
-        print('SAMP: sampy module not available')
+    # No SAMP module installed
+    samp = None
 
-else:
-    def setup():
-        _setup()
+class SAMPClient(qt.QThread):
 
-def _setup():
-    global sampcl
+    signalVOTableLoad = qt.pyqtSignal(str, str)
+    signalConnected = qt.pyqtSignal()
+    signalConnectionFailed = qt.pyqtSignal(str)
 
-    try:
+    client_count = 1
+
+    def __init__(self, mainwindow):
+        super().__init__(mainwindow)
+
+        self.sampcl = None
+
+        self.instance = SAMPClient.client_count
+        SAMPClient.client_count += 1
+
+    def run(self):
+        """Connect to SAMP in a background thread."""
+        if samp is None:
+            return
+
         icon = 'file:///' + '/'.join(
             [resourceDirectory, 'icons', 'veusz_16.png'])
 
-        sampcl = samp.SAMPIntegratedClient(
-            metadata={'samp.name': 'Veusz', 'samp.icon.url': icon})
-        sampcl.connect()
+        try:
+            sampcl = samp.SAMPIntegratedClient(
+                name='Veusz',
+                metadata={
+                    'veusz.instance': f'instance-{self.instance}',
+                    'samp.icon.url': icon
+                })
 
-        atexit.register(close)
-        sampcl.bind_receive_call('table.load.votable', load_votable)
-        sampcl.bind_receive_notification('table.load.votable', load_votable)
+            sampcl.connect()
+            self.sampcl = sampcl
 
-    except samp.SAMPHubError:
-        print('SAMP: could not connect to hub')
+            sampcl.bind_receive_message(
+                'table.load.votable', self.load_votable)
 
-def close():
-    global sampcl
+        except Exception as exc:
+            self.signalConnectionFailed.emit(str(exc))
+        else:
+            self.signalConnected.emit()
 
-    if sampcl is not None:
-        sampcl.disconnect()
-        sampcl = None
+    def disconnect(self):
+        """Disconnect the client."""
+        self.wait()
 
-def load_votable(private_key, sender_id, msg_id, mtype, params, extra):
-    global sampcl
+        if self.sampcl is not None:
+            self.sampcl.disconnect()
+            self.sampcl = None
 
-    try:
-        url = params['url']
-        name = params['name']
-        #table_id = params['table-id']
+    def load_votable(
+            self, private_key, sender_id, msg_id, mtype, params, extra):
 
-        # For now, load into the first window which is still open.
-        ci = None
-        for window in qt.QApplication.topLevelWidgets():
-            if isinstance(window, MainWindow) and window.isVisible():
-                ci = CommandInterpreter(window.document).interface
-                break
+        try:
+            name = params['name']
+            url = params['url']
+            #table_id = params['table-id']
 
-        if ci is not None:
-            ci.ImportFilePlugin('VO table import', name, url=url)
+            # emit for connected objects
+            self.signalVOTableLoad.emit(name, url)
 
-        if msg_id is not None:
-            sampcl.ereply(msg_id, samp.SAMP_STATUS_OK, result={})
+            if msg_id is not None:
+                self.sampcl.ereply(msg_id, samp.SAMP_STATUS_OK, result={})
 
-    except KeyError:
-        print('SAMP: parameter missing from table.load.votable call')
+        except KeyError:
+            print('SAMP: parameter missing from table.load.votable call')
 
-        if msg_id is not None:
-            sampcl.ereply(
-                msg_id, samp.SAMP_STATUS_ERROR, result={},
-                error={'samp.errortxt': 'Missing parameter'})
+            if msg_id is not None:
+                self.sampcl.ereply(
+                    msg_id, samp.SAMP_STATUS_ERROR, result={},
+                    error={'samp.errortxt': 'Missing parameter'})

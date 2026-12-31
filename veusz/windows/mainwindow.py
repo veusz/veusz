@@ -34,6 +34,7 @@ except ImportError:
 from .. import qtall as qt
 
 from .. import document
+from ..document.commandinterpreter import CommandInterpreter
 from .. import utils
 from ..utils import vzdbus
 from .. import setting
@@ -248,6 +249,13 @@ class MainWindow(qt.QMainWindow):
         self.dbusdocinterface = document.DBusInterface(self.document)
         self.dbuswininterface = DBusWinInterface(
             self.vzactions, self.dbusdocinterface.index)
+
+        # SAMP interface
+        self.sampclient = utils.SAMPClient(self)
+        self.sampclient.signalVOTableLoad.connect(
+            self.slotVOTableLoad,
+            qt.Qt.ConnectionType.QueuedConnection)
+        self.sampclient.start()
 
         # has the document already been setup
         self.documentsetup = False
@@ -1064,6 +1072,8 @@ class MainWindow(qt.QMainWindow):
         except ValueError:
             pass
 
+        self.sampclient.disconnect()
+
         # store working directory
         setdb['dirname'] = self.dirname
 
@@ -1621,3 +1631,9 @@ class MainWindow(qt.QMainWindow):
             self.document.evaluate.setSecurity(True)
             # force redraw of document
             self.plot.actionForceUpdate()
+
+    def slotVOTableLoad(self, name, url):
+        """Load a VOTable."""
+
+        ci = CommandInterpreter(self.document).interface
+        ci.ImportFilePlugin('VO table import', name, url=url)
