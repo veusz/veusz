@@ -1111,6 +1111,33 @@ class MainWindow(qt.QMainWindow):
         """New file (graph3d)."""
         self.CreateWindow(mode='graph3d')
 
+    def saveDocument(self, filename):
+        """Save document under filename.
+
+        Returns whether save was successful.
+        """
+
+        # get saving mode
+        mode = utils.getDocumentFileMode(filename)
+        if not mode:
+            qt.QMessageBox.critical(
+                self, _("Error saving - Veusz"),
+                _("Cannot save file. Unknown file type '%s'.") %
+                os.path.splitext(filename)[1])
+            return False
+
+        try:
+            with utils.OverrideCursor():
+                self.document.save(filename, mode)
+                self.updateStatusbar(_("Saved to %s") % filename)
+        except EnvironmentError as e:
+            qt.QMessageBox.critical(
+                self, _("Error - Veusz"),
+                _("Unable to save document as '%s'\n\n%s") %
+                (filename, e.strerror))
+            return False
+        return True
+
     def slotFileSave(self):
         """Save file.
 
@@ -1120,26 +1147,7 @@ class MainWindow(qt.QMainWindow):
         if self.filename == '':
             return self.slotFileSaveAs()
         else:
-            # get saving mode
-            mode = utils.getDocumentFileMode(self.filename)
-            if not mode:
-                qt.QMessageBox.critical(
-                    self, _("Error saving - Veusz"),
-                    _("Cannot save file. Unknown file type '%s'.") %
-                    os.path.splitext(self.filename)[1])
-                return False
-
-            try:
-                with utils.OverrideCursor():
-                    self.document.save(self.filename, mode)
-                    self.updateStatusbar(_("Saved to %s") % self.filename)
-            except EnvironmentError as e:
-                qt.QMessageBox.critical(
-                    self, _("Error - Veusz"),
-                    _("Unable to save document as '%s'\n\n%s") %
-                    (self.filename, e.strerror))
-                return False
-            return True
+            return self.saveDocument(self.filename)
 
     def updateTitlebar(self):
         """Put the filename into the title bar."""
@@ -1230,10 +1238,13 @@ class MainWindow(qt.QMainWindow):
             filters += [_('Veusz HDF5 document files (*.vszh5)')]
         filename = self.fileSaveDialog(filters, _('Save as'))
         if filename:
-            self.filename = filename
-            self.updateTitlebar()
+            success = self.saveDocument(filename)
 
-            return self.slotFileSave()
+            if success:
+                self.filename = filename
+                self.updateTitlebar()
+
+            return success
         else:
             return False
 
