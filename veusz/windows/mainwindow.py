@@ -1196,14 +1196,24 @@ class MainWindow(qt.QMainWindow):
         fd.setAcceptMode(qt.QFileDialog.AcceptMode.AcceptSave)
         fd.setNameFilters(filters)
 
+        def updateSuffix(filter):
+            """Update default suffix given selected filter."""
+            filetype = filetype_re.match(filter).group(1)
+            fd.setDefaultSuffix(filetype)
+        fd.filterSelected.connect(updateSuffix)
+
         # selected filetype is saved under a key constructed here
         filetype_re = re.compile(r'.*\(\*\.([a-z0-9]+)\)')
-        filtertypes = [filetype_re.match(f).group(1) for f in filters]
-        filterkey = '_'.join(['filterdefault'] + filtertypes)
+        filtersuffixes = [filetype_re.match(f).group(1) for f in filters]
+        filterkey = '_'.join(['filterdefault'] + filtersuffixes)
+
+        filter0 = filters[0]
         if filterkey in setting.settingdb:
             filter = setting.settingdb[filterkey]
             if filter in filters:
                 fd.selectNameFilter(filter)
+                filter0 = filter
+        updateSuffix(filter0)
 
         # okay was selected (and is okay to overwrite if it exists)
         if fd.exec() == qt.QDialog.DialogCode.Accepted:
@@ -1211,9 +1221,16 @@ class MainWindow(qt.QMainWindow):
             self.dirname = fd.directory().absolutePath()
             # update the edit box
             filename = fd.selectedFiles()[0]
-            filetype = filetype_re.match(fd.selectedNameFilter()).group(1)
-            if os.path.splitext(filename)[1][1:] != filetype:
-                filename += '.' + filetype
+
+            suffix = os.path.splitext(filename)[1][1:]
+            if suffix.lower() not in filtersuffixes:
+                qt.QMessageBox.critical(
+                    self,
+                    _("Error - Veusz"),
+                    _("Invalid file suffix in filename '%s'") %
+                    os.path.basename(filename))
+                return None
+
             setting.settingdb[filterkey] = fd.selectedNameFilter()
             return filename
 

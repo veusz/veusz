@@ -540,6 +540,10 @@ class Document(qt.QObject):
                     self.saveToHDF5File(f)
             else:
                 raise RuntimeError('Invalid save mode')
+
+            # write to correct name, overwriting if it already exists
+            os.replace(tempfname, filename)
+
         except Exception:
             # delete output file if exists
             try:
@@ -547,9 +551,6 @@ class Document(qt.QObject):
             except OSError:
                 pass
             raise
-
-        # write to correct name, overwriting if it already exists
-        os.replace(tempfname, filename)
 
         # set state
         self.filename = filename
