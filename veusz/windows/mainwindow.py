@@ -82,6 +82,9 @@ class MainWindow(qt.QMainWindow):
     # emitted when a document is opened
     documentOpened = qt.pyqtSignal()
 
+    # keep references to open windows
+    windows = []
+
     @classmethod
     def CreateWindow(cls, filename=None, mode='graph'):
         """Window factory function.
@@ -98,6 +101,9 @@ class MainWindow(qt.QMainWindow):
             win.openFileInWindow(filename)
         else:
             win.setupDefaultDoc(mode)
+
+        # keep track of windows
+        cls.windows.append(win)
 
         # try to select first graph of first page
         win.treeedit.doInitialWidgetSelect()
@@ -1051,6 +1057,12 @@ class MainWindow(qt.QMainWindow):
                     # save cancelled or unsuccessful
                     event.ignore()
                     return
+
+        # remove from window list
+        try:
+            MainWindow.windows.remove(self)
+        except ValueError:
+            pass
 
         # store working directory
         setdb['dirname'] = self.dirname
