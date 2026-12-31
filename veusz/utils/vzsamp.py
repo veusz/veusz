@@ -88,10 +88,13 @@ def load_votable(private_key, sender_id, msg_id, mtype, params, extra):
         if ci is not None:
             ci.ImportFilePlugin('VO table import', name, url=url)
 
-        sampcl.ereply(msg_id, samp.SAMP_STATUS_OK, result={})
+        if msg_id is not None:
+            sampcl.ereply(msg_id, samp.SAMP_STATUS_OK, result={})
 
     except KeyError:
         print('SAMP: parameter missing from table.load.votable call')
-        sampcl.ereply(
-            msg_id, samp.SAMP_STATUS_ERROR, result={},
-            error={'samp.errortxt': 'Missing parameter'})
+
+        if msg_id is not None:
+            sampcl.ereply(
+                msg_id, samp.SAMP_STATUS_ERROR, result={},
+                error={'samp.errortxt': 'Missing parameter'})
