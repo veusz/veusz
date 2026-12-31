@@ -162,7 +162,6 @@ class VeuszApp(qt.QApplication):
     def __init__(self):
         qt.QApplication.__init__(self, sys.argv)
 
-        self.lastWindowClosed.connect(self.quit)
         self.signalException.connect(self.showException)
 
         # Bind desktop file to display icon in wayland

@@ -251,7 +251,7 @@ class MainWindow(qt.QMainWindow):
             self.vzactions, self.dbusdocinterface.index)
 
         # SAMP interface
-        self.sampclient = utils.SAMPClient(self)
+        self.sampclient = utils.SAMPClient()
         self.sampclient.signalVOTableLoad.connect(
             self.slotVOTableLoad,
             qt.Qt.ConnectionType.QueuedConnection)
@@ -1072,7 +1072,7 @@ class MainWindow(qt.QMainWindow):
         except ValueError:
             pass
 
-        self.sampclient.disconnect()
+        self.sampclient.shutdown()
 
         # store working directory
         setdb['dirname'] = self.dirname
