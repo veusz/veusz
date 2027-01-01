@@ -88,7 +88,7 @@ class Setting:
 
         before are arguments before val
         after are arguments after val
-        optinal as optional arguments
+        optional as optional arguments
         """
 
         val = self._ref if self._ref else self._val
@@ -104,6 +104,7 @@ class Setting:
         obj = self.__class__(*args, **opt)
         obj.readonly = self.readonly
         obj.default = self.default
+
         return obj
 
     def copy(self):

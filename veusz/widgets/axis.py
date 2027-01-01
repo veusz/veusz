@@ -227,7 +227,7 @@ class AutoRange(setting.ChoiceOrMore):
                 '-2%', '-5%', '-10%', '-15%',
                 '20-80%', '<20%', '>80%',
             ),
-            'next-tick',
+            value,
             descr = _(
                 'If axis range not specified, use range of '
                 'data and this setting'),

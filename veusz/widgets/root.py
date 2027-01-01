@@ -182,9 +182,6 @@ class Root(widget.Widget):
                         continue
 
                     sett = classset.setdict[name]
-                    # skip non formatting settings
-                    #if hasattr(sett, 'formatting') and not sett.formatting:
-                    #    continue
                     newsett.add( sett.copy() )
 
                 stylesheet.add(newsett)
