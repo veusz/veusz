@@ -223,11 +223,55 @@ def renderAllTests():
         elif ext == '.py':
             renderPyTest(infile, outfile)
 
+# code which documents should be able to use without asking the user
+safe_code = (
+    'mean(x[:,0]) + x.T.shape[0]',
+    'where(x>0, log(x), nan)',
+    '[i**2 for i in range(3) if i not in (1, 2)]',
+    'lambda x, y=2: f"{x:.2f}" if y else {"a": -x}',
+    'for i in range(3):\n    SetData("x%i" % i, [i, i+1])',
+)
+
+# code which could reach files or the interpreter
+unsafe_code = (
+    '(w := x.tofile, w("file"))',
+    '(lambda f: f("file"))(x.tofile)',
+    'x.tofile("file")',
+    '(r := genfromtxt, r("file"))',
+    'memmap("file")',
+    'open("file")',
+    'x.__class__',
+    'x.shape = 1',
+    'import os',
+    'class A: pass',
+)
+
+def testSafeEval():
+    """Check which code is accepted. Returns numbers of passes and fails."""
+
+    print("Testing checks for unsafe code")
+
+    passes = fails = 0
+    for codes, expected in (safe_code, True), (unsafe_code, False):
+        for code in codes:
+            try:
+                utils.compileChecked(code, mode='exec')
+                accepted = True
+            except utils.SafeEvalException:
+                accepted = False
+            if accepted == expected:
+                passes += 1
+            else:
+                print(" FAIL: %s %r" % (
+                    'accepted' if accepted else 'refused', code))
+                fails += 1
+    return passes, fails
+
 def runTests(test_saves=False, test_unlink=False):
+    passes, fails = testSafeEval()
+
     print("Testing output")
 
-    fails = 0
-    passes = 0
     skipped_support = 0
     skipped_wip = 0
 

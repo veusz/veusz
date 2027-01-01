@@ -21,12 +21,13 @@
 """
 'Safe' python code evaluation
 
-The idea is to examine the compiled ast tree and chack for invalid
-entries
+The idea is to examine the compiled ast tree and check that it only
+has entries which are known to be safe
 """
 
 import ast
 import builtins
+import sys
 
 from .. import qtall as qt
 
@@ -34,15 +35,43 @@ def _(text, disambiguation=None, context='SafeEval'):
     """Translate text."""
     return qt.QCoreApplication.translate(context, text, disambiguation)
 
-# blacklist of nodes
-forbidden_nodes = set((
-        ast.Global,
-        ast.Import,
-        ast.ImportFrom,
-        ))
+# whitelist of nodes
+allowed_nodes = (
+    # parts of other nodes
+    ast.mod, ast.expr_context, ast.boolop, ast.operator, ast.unaryop,
+    ast.cmpop, ast.comprehension, ast.arguments, ast.arg, ast.keyword,
+    ast.ExceptHandler,
 
-if hasattr(ast, 'Exec'):
-    forbidden_nodes.add(ast.Exec)
+    # expressions
+    ast.Attribute, ast.BinOp, ast.BoolOp, ast.Call, ast.Compare,
+    ast.Constant, ast.Dict, ast.DictComp, ast.FormattedValue,
+    ast.GeneratorExp, ast.IfExp, ast.JoinedStr, ast.Lambda, ast.List,
+    ast.ListComp, ast.Name, ast.NamedExpr, ast.Set, ast.SetComp, ast.Slice,
+    ast.Starred, ast.Subscript, ast.Tuple, ast.UnaryOp,
+
+    # statements
+    ast.AnnAssign, ast.Assert, ast.Assign, ast.AugAssign, ast.Break,
+    ast.Continue, ast.Delete, ast.Expr, ast.For, ast.FunctionDef, ast.If,
+    ast.Pass, ast.Raise, ast.Return, ast.Try, ast.While,
+)
+if sys.version_info < (3, 9):
+    allowed_nodes += (ast.ExtSlice, ast.Index)
+
+# whitelist of attributes which can be read
+# These are values of numpy arrays. Methods are not safe, as they can be
+# given a name and called, even if they are not called here.
+allowed_attributes = frozenset((
+        'T',
+        'dtype',
+        'flat',
+        'imag',
+        'itemsize',
+        'nbytes',
+        'ndim',
+        'real',
+        'shape',
+        'size',
+))
 
 # whitelist of allowed builtins
 allowed_builtins = frozenset((
@@ -121,13 +150,20 @@ allowed_builtins = frozenset((
 ))
 
 numpy_forbidden = set((
+        'DataSource',
+        'add_newdoc',
         'frombuffer',
         'fromfile',
+        'fromregex',
+        'genfromtxt',
         'getbuffer',
         'getbufsize',
         'load',
         'loads',
         'loadtxt',
+        'lookfor',
+        'mafromtxt',
+        'memmap',
         'ndfromtxt',
         'newbuffer',
         'pkgload',
@@ -155,7 +191,7 @@ class CheckNodeVisitor(ast.NodeVisitor):
     """Visit ast nodes to look for unsafe entries."""
 
     def generic_visit(self, node):
-        if type(node) in forbidden_nodes:
+        if not isinstance(node, allowed_nodes):
             raise SafeEvalException(_("%s not safe") % type(node))
         ast.NodeVisitor.generic_visit(self, node)
 
@@ -176,13 +212,10 @@ class CheckNodeVisitor(ast.NodeVisitor):
         self.generic_visit(call)
 
     def visit_Attribute(self, attr):
-        if not hasattr(attr, 'attr'):
-            raise SafeEvalException(_('Access denied to attribute'))
-        if ( attr.attr[:2] == '__' or attr.attr[:5] == 'func_' or
-             attr.attr[:3] == 'im_' or attr.attr[:3] == 'tb_' ):
+        if ( attr.attr not in allowed_attributes or
+             not isinstance(attr.ctx, ast.Load) ):
             raise SafeEvalException(
-                _('Access to special attributes not allowed: "%s"') %
-                attr.attr)
+                _('Access to attribute not allowed: "%s"') % attr.attr)
         self.generic_visit(attr)
 
 def compileChecked(code, mode='eval', filename='<string>',
