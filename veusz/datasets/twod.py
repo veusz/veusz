@@ -349,6 +349,10 @@ class Dataset2DXYFunc(Dataset2DBase):
         if self.document.changeset == self.lastchangeset:
             return self.cacheddata
 
+        comp = self.document.evaluate.compileCheckedExpression(self.expr)
+        if comp is None:
+            raise DatasetExpressionException(_('Blocked unsafe expresion'))
+
         env = self.document.evaluate.context.copy()
 
         xarange = N.arange(
@@ -362,7 +366,7 @@ class Dataset2DXYFunc(Dataset2DBase):
         env['x'] = xstep
         env['y'] = ystep
         try:
-            data = eval(self.expr, env)
+            data = eval(comp, env)
         except Exception as e:
             raise DatasetExpressionException(_(
                 "Error evaluating expression: %s\n"
